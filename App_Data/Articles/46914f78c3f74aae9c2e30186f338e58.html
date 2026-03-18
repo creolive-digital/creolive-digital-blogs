@@ -1,0 +1,16 @@
+<section>
+    <h2>1. Let Claude read before it writes</h2>
+    <p>Begin by asking Claude Code to inspect the repository, the build system, and the main entry points. It should understand the project before changing anything.</p>
+</section>
+<section>
+    <h2>2. Share the local rules</h2>
+    <p>Point to important conventions, deployment constraints, coding standards, and folders that must not be touched. This prevents avoidable regressions.</p>
+</section>
+<section>
+    <h2>3. Start with a bounded task</h2>
+    <p>Use a bug fix, one new screen, or a single integration as the first assignment. Tight scope makes it easier to validate how Claude Code works with the repo.</p>
+</section>
+<section>
+    <h2>4. Review diffs carefully</h2>
+    <p>Check the modified files, run the test/build commands, and confirm the architecture still matches your expectations before merging more changes.</p>
+</section>

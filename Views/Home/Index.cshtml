@@ -1,0 +1,67 @@
+@model HomePageViewModel
+@{
+    ViewData["Title"] = "Claude Code Guide";
+}
+
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">Claude Code Guide</span>
+        <h1>Build faster with a focused guide for Claude Code.</h1>
+        <p class="hero-text">
+            Practical articles for installing Claude Code, starting new work, joining existing codebases,
+            and using better daily workflows. Every article is its own page, and new articles appear here automatically.
+        </p>
+        <div class="hero-actions">
+            <a class="button button-primary" href="#articles">Browse Articles</a>
+            <a class="button button-secondary" href="/cd-admin">Open Admin</a>
+        </div>
+    </div>
+    <div class="hero-panel">
+        <div class="signal-card">
+            <span class="signal-label">Included now</span>
+            <strong>@Model.FeaturedArticles.Count articles</strong>
+            <p>File-based content, MVC routing, hard-coded admin login, and ordering controls.</p>
+        </div>
+        <div class="signal-grid">
+            <article>
+                <span>01</span>
+                <p>Attractive home page</p>
+            </article>
+            <article>
+                <span>02</span>
+                <p>One article = one HTML page</p>
+            </article>
+            <article>
+                <span>03</span>
+                <p>/cd-admin management area</p>
+            </article>
+            <article>
+                <span>04</span>
+                <p>No database required</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="article-section" id="articles">
+    <div class="section-heading">
+        <span class="eyebrow">Knowledge Base</span>
+        <h2>Start with these articles</h2>
+        <p>When you create a new article from the admin panel, it is saved as HTML and added to this list automatically.</p>
+    </div>
+
+    <div class="article-grid">
+        @foreach (var article in Model.FeaturedArticles)
+        {
+            <article class="article-card">
+                <div class="article-meta">
+                    <span>Article @article.SortOrder.ToString("00")</span>
+                    <span>@article.UpdatedUtc.ToString("dd MMM yyyy")</span>
+                </div>
+                <h3>@article.Title</h3>
+                <p>@article.Summary</p>
+                <a class="article-link" asp-controller="Articles" asp-action="Details" asp-route-slug="@article.Slug">Read article</a>
+            </article>
+        }
+    </div>
+</section>

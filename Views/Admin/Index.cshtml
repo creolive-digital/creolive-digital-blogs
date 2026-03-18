@@ -1,0 +1,72 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<section class="admin-shell">
+    <div class="admin-toolbar">
+        <div>
+            <span class="eyebrow">Admin Panel</span>
+            <h1>Manage articles</h1>
+            <p>Add, edit, delete, publish, and reorder HTML-based article pages.</p>
+        </div>
+        <div class="toolbar-actions">
+            <a class="button button-primary" asp-action="Create">New Article</a>
+            <form asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="button button-secondary">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="status-banner">@statusMessage</div>
+    }
+
+    <div class="table-wrap card-panel">
+        <table class="article-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Title</th>
+                    <th>Slug</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var article in Model.Articles)
+                {
+                    <tr>
+                        <td>@article.SortOrder</td>
+                        <td>
+                            <strong>@article.Title</strong>
+                            <div class="table-subtitle">@article.Summary</div>
+                        </td>
+                        <td><code>/@article.Slug</code></td>
+                        <td>@(article.IsPublished ? "Published" : "Draft")</td>
+                        <td>@article.UpdatedUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                        <td class="action-cell">
+                            <a class="table-link" asp-action="Edit" asp-route-id="@article.Id">Edit</a>
+                            <a class="table-link" asp-controller="Articles" asp-action="Details" asp-route-slug="@article.Slug" target="_blank">View</a>
+                            <form asp-action="MoveUp" asp-route-id="@article.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="inline-action">Up</button>
+                            </form>
+                            <form asp-action="MoveDown" asp-route-id="@article.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="inline-action">Down</button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@article.Id" method="post" onsubmit="return confirm('Delete this article?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="inline-action danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

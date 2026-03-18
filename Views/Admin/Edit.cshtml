@@ -1,0 +1,72 @@
+@model ArticleEditorViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? "Edit Article" : "New Article";
+}
+
+<section class="admin-shell">
+    <div class="admin-toolbar">
+        <div>
+            <span class="eyebrow">Article Editor</span>
+            <h1>@(isEdit ? "Edit article" : "Create article")</h1>
+            <p>Each article is stored as a single HTML file and rendered as its own public page.</p>
+        </div>
+        <div class="toolbar-actions">
+            <a class="button button-secondary" asp-action="Index">Back to Admin</a>
+        </div>
+    </div>
+
+    <form method="post" class="admin-form card-panel">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-grid">
+            <label class="field">
+                <span>Title</span>
+                <input asp-for="Title" />
+                <span asp-validation-for="Title" class="field-error"></span>
+            </label>
+
+            <label class="field">
+                <span>Slug</span>
+                <input asp-for="Slug" />
+                <span asp-validation-for="Slug" class="field-error"></span>
+            </label>
+
+            <label class="field field-wide">
+                <span>Summary</span>
+                <textarea asp-for="Summary" rows="3"></textarea>
+                <span asp-validation-for="Summary" class="field-error"></span>
+            </label>
+
+            <label class="field">
+                <span>Display order</span>
+                <input asp-for="SortOrder" type="number" min="1" />
+                <span asp-validation-for="SortOrder" class="field-error"></span>
+            </label>
+
+            <label class="field checkbox-field">
+                <input asp-for="IsPublished" type="checkbox" />
+                <span>Published and visible on the website</span>
+            </label>
+        </div>
+
+        <label class="field">
+            <span>HTML content</span>
+            <textarea asp-for="HtmlContent" rows="20" class="code-editor"></textarea>
+            <span asp-validation-for="HtmlContent" class="field-error"></span>
+        </label>
+
+        <div class="toolbar-actions">
+            <button type="submit" class="button button-primary">Save Article</button>
+            @if (isEdit)
+            {
+                <a class="button button-secondary" asp-controller="Articles" asp-action="Details" asp-route-slug="@Model.Slug" target="_blank">Preview</a>
+            }
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

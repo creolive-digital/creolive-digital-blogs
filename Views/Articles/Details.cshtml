@@ -1,0 +1,41 @@
+@model ArticlePageViewModel
+@{
+    ViewData["Title"] = Model.Article.Title;
+}
+
+@section Head {
+    @if (!string.IsNullOrWhiteSpace(Model.HtmlHeadContent))
+    {
+        @Html.Raw(Model.HtmlHeadContent)
+    }
+}
+
+<section class="article-header">
+    <span class="eyebrow">Claude Code Guide</span>
+    <h1>@Model.Article.Title</h1>
+    <p>@Model.Article.Summary</p>
+</section>
+
+<article class="article-content">
+    @Html.Raw(Model.HtmlBodyContent)
+</article>
+
+@if (Model.RelatedArticles.Count > 0)
+{
+    <section class="related-section">
+        <div class="section-heading">
+            <span class="eyebrow">More Articles</span>
+            <h2>Continue reading</h2>
+        </div>
+        <div class="article-grid">
+            @foreach (var article in Model.RelatedArticles)
+            {
+                <article class="article-card">
+                    <h3>@article.Title</h3>
+                    <p>@article.Summary</p>
+                    <a class="article-link" asp-controller="Articles" asp-action="Details" asp-route-slug="@article.Slug">Open page</a>
+                </article>
+            }
+        </div>
+    </section>
+}

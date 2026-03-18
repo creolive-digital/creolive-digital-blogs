@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — New Project Workflow Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ── CSS Variables ─────────────────────────────────────────── */
+  :root {
+    --navy:      #0D1F3C;
+    --blue:      #1A56DB;
+    --blue-mid:  #2563EB;
+    --blue-lt:   #DBEAFE;
+    --teal:      #0891B2;
+    --gold:      #D97706;
+    --gold-lt:   #FEF3C7;
+    --red:       #DC2626;
+    --green:     #059669;
+    --ink:       #111827;
+    --mid:       #4B5563;
+    --light:     #F9FAFB;
+    --border:    #E5E7EB;
+    --white:     #FFFFFF;
+
+    --step1: #7C3AED;
+    --step2: #1A56DB;
+    --step3: #0891B2;
+    --step4: #059669;
+    --step5: #D97706;
+    --step6: #DC2626;
+
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body:    'DM Sans', sans-serif;
+    --font-code:    'JetBrains Mono', monospace;
+  }
+
+  /* ── Reset & Base ───────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: #F0F4F8;
+  }
+
+  /* ── Print / PDF ────────────────────────────────────────────── */
+  @media print {
+    body { background: white; font-size: 12px; }
+    .no-print, .pdf-btn, nav { display: none !important; }
+    .page { box-shadow: none; border-radius: 0; margin: 0; page-break-after: always; }
+    .page:last-child { page-break-after: avoid; }
+    .step-card { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+    @page { margin: 15mm 18mm; size: A4; }
+  }
+
+  /* ── PDF Download Button ────────────────────────────────────── */
+  .pdf-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 999;
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 50px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(26,86,219,0.35);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .pdf-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(26,86,219,0.45); }
+  .pdf-btn svg { width: 18px; height: 18px; }
+
+  /* ── Page wrapper ───────────────────────────────────────────── */
+  .page {
+    max-width: 860px;
+    margin: 32px auto;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  /* ── Cover ──────────────────────────────────────────────────── */
+  .cover {
+    background: var(--navy);
+    padding: 72px 64px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(26,86,219,0.35) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 60px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(8,145,178,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(26,86,219,0.4);
+    border: 1px solid rgba(26,86,219,0.6);
+    color: #93C5FD;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 4px;
+    margin-bottom: 28px;
+  }
+  .cover h1 {
+    font-family: var(--font-display);
+    font-size: 52px;
+    font-weight: 900;
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .cover h1 span { color: #60A5FA; }
+  .cover p {
+    font-size: 17px;
+    color: #93C5FD;
+    max-width: 520px;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 40px;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .cover-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #93C5FD;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .cover-meta-item svg { width: 16px; height: 16px; opacity: .7; }
+
+  /* ── Section wrappers ───────────────────────────────────────── */
+  .section { padding: 52px 64px; }
+  .section + .section { border-top: 1px solid var(--border); }
+  .section-sm { padding: 36px 64px; }
+
+  /* ── Typography ─────────────────────────────────────────────── */
+  h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    color: var(--navy);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  p { color: var(--mid); line-height: 1.75; margin-bottom: 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── Overview cards (pipeline) ───────────────────────────────── */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 32px 0;
+    position: relative;
+  }
+  .pipeline::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 32px;
+    bottom: 32px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--step1), var(--step2), var(--step3), var(--step4), var(--step5), var(--step6));
+  }
+  .pipeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 20px 0;
+    position: relative;
+  }
+  .pipeline-dot {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  }
+  .pipeline-content { padding-top: 6px; }
+  .pipeline-content strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .pipeline-content span { font-size: 13px; color: var(--mid); }
+
+  /* ── Step cards ─────────────────────────────────────────────── */
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 32px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-header::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    opacity: .1;
+    background: white;
+  }
+  .step-num-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 900;
+    color: white;
+    flex-shrink: 0;
+  }
+  .step-header-text { position: relative; z-index: 1; }
+  .step-header-text .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 4px;
+  }
+  .step-header-text h2 {
+    font-size: 26px;
+    color: white;
+    margin: 0;
+  }
+  .step-header-text p {
+    color: rgba(255,255,255,0.8);
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+
+  /* ── Prompt box ─────────────────────────────────────────────── */
+  .prompt-box {
+    background: #0F172A;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+  .prompt-box-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #1E293B;
+    border-bottom: 1px solid #334155;
+  }
+  .prompt-box-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .prompt-box-label {
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: #94A3B8;
+    margin-left: 4px;
+    letter-spacing: 1px;
+  }
+  .prompt-box pre {
+    padding: 20px;
+    font-family: var(--font-code);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #E2E8F0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .prompt-box pre .kw { color: #7DD3FC; }
+  .prompt-box pre .val { color: #86EFAC; }
+  .prompt-box pre .str { color: #FCA5A5; }
+
+  /* ── Tip / info boxes ───────────────────────────────────────── */
+  .tip-box {
+    display: flex;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+  }
+  .tip-box.gold  { background: var(--gold-lt); border-left: 4px solid var(--gold); }
+  .tip-box.blue  { background: var(--blue-lt); border-left: 4px solid var(--blue); }
+  .tip-box.green { background: #ECFDF5; border-left: 4px solid var(--green); }
+  .tip-box-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .tip-box p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+  .tip-box strong { color: var(--ink); }
+
+  /* ── Output table ───────────────────────────────────────────── */
+  .output-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+  .output-table th {
+    background: var(--navy);
+    color: white;
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: .5px;
+  }
+  .output-table th:first-child { border-radius: 8px 0 0 0; }
+  .output-table th:last-child { border-radius: 0 8px 0 0; }
+  .output-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .output-table tr:nth-child(even) td { background: var(--light); }
+  .output-table code {
+    font-family: var(--font-code);
+    font-size: 12px;
+    background: #F1F5F9;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--blue);
+  }
+
+  /* ── Archetype selector ─────────────────────────────────────── */
+  .archetype-tabs { display: flex; gap: 12px; margin: 24px 0 0; }
+  .arch-tab {
+    flex: 1;
+    padding: 18px 20px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .2s;
+    background: white;
+  }
+  .arch-tab:hover { border-color: var(--blue); background: var(--blue-lt); }
+  .arch-tab.active { border-color: var(--blue); background: var(--blue-lt); }
+  .arch-tab-title { font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+  .arch-tab-desc { font-size: 12px; color: var(--mid); }
+  .arch-content { display: none; padding: 24px 0 0; }
+  .arch-content.active { display: block; }
+
+  /* ── Mermaid flow diagram ───────────────────────────────────── */
+  .flow-diagram {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+  /* Custom SVG flow chart (hand-drawn in SVG for reliability) */
+  .flow-svg { width: 100%; max-width: 680px; display: block; margin: 0 auto; }
+
+  /* ── Folder tree ────────────────────────────────────────────── */
+  .folder-tree {
+    font-family: var(--font-code);
+    font-size: 13px;
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 20px 0;
+  }
+  /* Each row is its own flex line — no whitespace-collapse issues */
+  .tree-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    line-height: 2.2;
+    white-space: nowrap;
+  }
+  .tree-indent { display: inline-block; width: 22px; flex-shrink: 0; color: #334155; }
+  .tree-branch { display: inline-block; width: 28px; flex-shrink: 0; color: #475569; }
+  .tree-name   { flex-shrink: 0; }
+  .folder-tree .dir  { color: #7DD3FC; font-weight: 600; }
+  .folder-tree .file { color: #86EFAC; }
+  .folder-tree .step-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 9px;
+    border-radius: 10px;
+    margin-left: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .folder-tree .tag1 { background: rgba(124,58,237,.35); color: #C4B5FD; }
+  .folder-tree .tag2 { background: rgba(26,86,219,.35);  color: #93C5FD; }
+  .folder-tree .tag3 { background: rgba(8,145,178,.35);  color: #67E8F9; }
+  .folder-tree .tag4 { background: rgba(5,150,105,.35);  color: #6EE7B7; }
+  .folder-tree .tag5 { background: rgba(217,119,6,.35);  color: #FCD34D; }
+  .folder-tree .tag6 { background: rgba(220,38,38,.35);  color: #FCA5A5; }
+
+  /* ── Step colors ────────────────────────────────────────────── */
+  .bg-step1 { background: linear-gradient(135deg, #5B21B6, var(--step1)); }
+  .bg-step2 { background: linear-gradient(135deg, #1E40AF, var(--step2)); }
+  .bg-step3 { background: linear-gradient(135deg, #0E7490, var(--step3)); }
+  .bg-step4 { background: linear-gradient(135deg, #047857, var(--step4)); }
+  .bg-step5 { background: linear-gradient(135deg, #B45309, var(--step5)); }
+  .bg-step6 { background: linear-gradient(135deg, #B91C1C, var(--step6)); }
+
+  /* ── Deliverables row ───────────────────────────────────────── */
+  .deliverables {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .deliverable-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .deliverable-chip svg { width: 14px; height: 14px; color: var(--blue); }
+
+  /* ── Process steps list ─────────────────────────────────────── */
+  .steps-list { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
+  .steps-list-item { display: flex; gap: 16px; align-items: flex-start; }
+  .steps-list-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--blue-lt);
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .steps-list-text strong { display: block; font-size: 14px; margin-bottom: 2px; color: var(--ink); }
+  .steps-list-text p { font-size: 13px; margin: 0; }
+
+  /* ── TOC nav ────────────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #CBD5E1;
+    transition: all .2s;
+    cursor: pointer;
+    title-attr: '';
+  }
+  .nav-dot:hover, .nav-dot.active { background: var(--blue); transform: scale(1.4); }
+  @media (max-width: 1100px) { nav { display: none; } }
+
+  /* ── Divider ────────────────────────────────────────────────── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* ── Footer ─────────────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    padding: 36px 64px;
+    background: var(--navy);
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+  }
+  .footer strong { color: rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+
+<!-- ── Nav dots ─────────────────────────────────────────────── -->
+<nav id="toc-nav">
+  <div class="nav-dot active" onclick="scrollTo(0,0)" title="Cover"></div>
+  <div class="nav-dot" onclick="document.getElementById('overview').scrollIntoView({behavior:'smooth'})" title="Overview"></div>
+  <div class="nav-dot" onclick="document.getElementById('step1').scrollIntoView({behavior:'smooth'})" title="Step 1"></div>
+  <div class="nav-dot" onclick="document.getElementById('step2').scrollIntoView({behavior:'smooth'})" title="Step 2"></div>
+  <div class="nav-dot" onclick="document.getElementById('step3').scrollIntoView({behavior:'smooth'})" title="Step 3"></div>
+  <div class="nav-dot" onclick="document.getElementById('step4').scrollIntoView({behavior:'smooth'})" title="Step 4"></div>
+  <div class="nav-dot" onclick="document.getElementById('step5').scrollIntoView({behavior:'smooth'})" title="Step 5"></div>
+  <div class="nav-dot" onclick="document.getElementById('step6').scrollIntoView({behavior:'smooth'})" title="Step 6"></div>
+  <div class="nav-dot" onclick="document.getElementById('folder').scrollIntoView({behavior:'smooth'})" title="Folders"></div>
+</nav>
+
+<!-- ── PDF Button ────────────────────────────────────────────── -->
+<button class="pdf-btn no-print" onclick="window.print()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+  Download PDF
+</button>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- COVER                                                        -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="cover">
+  <div class="cover">
+    <div class="cover-badge">Internal Documentation · Office Workflow</div>
+    <h1>Claude <span>Code</span><br>Workflow Guide</h1>
+    <p>A structured, six-role methodology for AI-assisted software delivery — from first idea to production-ready code.</p>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        New Project Process
+      </div>
+      <div class="cover-meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        6 Roles · 6 Phases
+      </div>
+      <div class="cover-meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        End-to-End Delivery
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- INTRO + OVERVIEW                                             -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="overview">
+  <div class="section">
+    <h2>What is this guide?</h2>
+    <p>This document defines the standard office methodology for using <strong>Claude Code</strong> when starting a new software project. Rather than treating Claude as a generic coding assistant, we prompt it to adopt a specific professional persona at each stage of the software development lifecycle — Business Analyst, Solution Architect, Product Owner, Scrum Master, Developer, and QA Engineer.</p>
+    <p>Each role produces a concrete set of documents or files. Since every phase builds on the outputs of the previous one, teams should follow the six steps in sequence. Skipping or reordering steps leads to gaps that are expensive to fix later.</p>
+
+    <div class="tip-box blue" style="margin-top:24px;">
+      <div class="tip-box-icon">💡</div>
+      <p><strong>Why role-based prompting?</strong> When you tell Claude to "act as a 20+ year experienced BA in Hotel Field", you activate a narrow, focused persona. The responses become domain-specific, the questions it asks are professional-grade, and the documents it produces follow real industry conventions — not generic templates.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Pipeline diagram -->
+  <div class="section">
+    <h2>The Six-Step Pipeline</h2>
+    <p>Each circle below represents one phase. The colour coding carries through the entire document so you can always orient yourself.</p>
+
+    <!-- SVG Pipeline Flow -->
+    <div class="flow-diagram">
+      <svg class="flow-svg" viewBox="0 0 680 520" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+        <!-- Connectors -->
+        <line x1="340" y1="68" x2="340" y2="102" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="340" y1="148" x2="340" y2="182" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="340" y1="228" x2="340" y2="262" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="340" y1="308" x2="340" y2="342" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="340" y1="388" x2="340" y2="422" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4,3"/>
+
+        <!-- Step 1 -->
+        <rect x="60" y="20" width="560" height="48" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+        <circle cx="100" cy="44" r="18" fill="#7C3AED"/>
+        <text x="100" y="49" text-anchor="middle" fill="white" font-weight="700" font-size="14">1</text>
+        <text x="132" y="39" fill="#4C1D95" font-weight="600" font-size="13">Business Analyst</text>
+        <text x="132" y="56" fill="#7C3AED" font-size="11">Create PRD.md — project requirements document</text>
+        <rect x="520" y="30" width="80" height="20" rx="6" fill="#7C3AED"/>
+        <text x="560" y="44" text-anchor="middle" fill="white" font-size="10" font-weight="600">docs\PRD.md</text>
+
+        <!-- Step 2 -->
+        <rect x="60" y="100" width="560" height="48" rx="10" fill="#EFF6FF" stroke="#1A56DB" stroke-width="1.5"/>
+        <circle cx="100" cy="124" r="18" fill="#1A56DB"/>
+        <text x="100" y="129" text-anchor="middle" fill="white" font-weight="700" font-size="14">2</text>
+        <text x="132" y="119" fill="#1E3A8A" font-weight="600" font-size="13">Solution Architect</text>
+        <text x="132" y="136" fill="#1A56DB" font-size="11">Architecture, frontend-architecture, design-system files</text>
+        <rect x="490" y="110" width="110" height="20" rx="6" fill="#1A56DB"/>
+        <text x="545" y="124" text-anchor="middle" fill="white" font-size="10" font-weight="600">docs\architecture.md</text>
+
+        <!-- Step 3 -->
+        <rect x="60" y="180" width="560" height="48" rx="10" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.5"/>
+        <circle cx="100" cy="204" r="18" fill="#0891B2"/>
+        <text x="100" y="209" text-anchor="middle" fill="white" font-weight="700" font-size="14">3</text>
+        <text x="132" y="199" fill="#164E63" font-weight="600" font-size="13">Product Owner</text>
+        <text x="132" y="216" fill="#0891B2" font-size="11">Break architecture into epics, one file per epic</text>
+        <rect x="510" y="190" width="90" height="20" rx="6" fill="#0891B2"/>
+        <text x="555" y="204" text-anchor="middle" fill="white" font-size="10" font-weight="600">docs\epics\*.md</text>
+
+        <!-- Step 4 -->
+        <rect x="60" y="260" width="560" height="48" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+        <circle cx="100" cy="284" r="18" fill="#059669"/>
+        <text x="100" y="289" text-anchor="middle" fill="white" font-weight="700" font-size="14">4</text>
+        <text x="132" y="279" fill="#064E3B" font-weight="600" font-size="13">Scrum Master</text>
+        <text x="132" y="296" fill="#059669" font-size="11">Decompose epics into prioritised user stories</text>
+        <rect x="490" y="270" width="110" height="20" rx="6" fill="#059669"/>
+        <text x="545" y="284" text-anchor="middle" fill="white" font-size="10" font-weight="600">docs\userstories\*.md</text>
+
+        <!-- Step 5 -->
+        <rect x="60" y="340" width="560" height="48" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+        <circle cx="100" cy="364" r="18" fill="#D97706"/>
+        <text x="100" y="369" text-anchor="middle" fill="white" font-weight="700" font-size="14">5</text>
+        <text x="132" y="359" fill="#78350F" font-weight="600" font-size="13">Developer</text>
+        <text x="132" y="376" fill="#D97706" font-size="11">Implement all user stories, build &amp; auto-fix errors</text>
+        <rect x="500" y="350" width="100" height="20" rx="6" fill="#D97706"/>
+        <text x="550" y="364" text-anchor="middle" fill="white" font-size="10" font-weight="600">Compiled project</text>
+
+        <!-- Step 6 -->
+        <rect x="60" y="420" width="560" height="48" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+        <circle cx="100" cy="444" r="18" fill="#DC2626"/>
+        <text x="100" y="449" text-anchor="middle" fill="white" font-weight="700" font-size="14">6</text>
+        <text x="132" y="439" fill="#7F1D1D" font-weight="600" font-size="13">QA Engineer</text>
+        <text x="132" y="456" fill="#DC2626" font-size="11">Verify all user stories, produce test report</text>
+        <rect x="490" y="430" width="110" height="20" rx="6" fill="#DC2626"/>
+        <text x="545" y="444" text-anchor="middle" fill="white" font-size="10" font-weight="600">docs\qa-test.md</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- STEP 1 — Business Analyst                                    -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="step1">
+  <div class="step-header bg-step1">
+    <div class="step-num-badge">1</div>
+    <div class="step-header-text">
+      <div class="step-label">Step One</div>
+      <h2>Act as Business Analyst</h2>
+      <p>Define what we are building — create the PRD</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Purpose</h3>
+    <p>Before any code is written, you need a clear, structured definition of what the product must do. In this step you prompt Claude Code to act as a seasoned Business Analyst in your domain. Its job is to ask clarifying questions — one at a time — until it has a complete picture of requirements. The output is a <code>PRD.md</code> file inside the <code>docs\</code> folder.</p>
+    <p>The PRD becomes the single source of truth for the entire project. Every document that follows — architecture, epics, user stories — is derived from it, so it is worth the time investment to get it right here.</p>
+
+    <h3 style="margin-top:24px;">What to provide</h3>
+    <p>Give Claude a plain-language description of the product. Include the domain, end users, the core user journey, and any tech preferences. You do not need to be exhaustive — the BA persona will probe for detail through its questions.</p>
+
+    <h3 style="margin-top:24px;">Sample Prompt</h3>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <div class="prompt-box-dot" style="background:#FF5F57"></div>
+        <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+        <div class="prompt-box-dot" style="background:#28CA41"></div>
+        <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+      </div>
+      <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Business Analyst in Hotel Field</span>.
+
+I want to create a Hotel Booking website where guests can:
+  <span class="str">→</span> Select arrival date, departure date, room type and room category
+  <span class="str">→</span> Go to cart
+  <span class="str">→</span> Proceed to checkout page
+  <span class="str">→</span> Enter guest details for the booking
+  <span class="str">→</span> Go to payment gateway
+  <span class="str">→</span> See a confirmation screen after successful payment
+
+This is my basic requirement. I want to create the <span class="val">PRD.md</span> file
+inside the <span class="val">docs\</span> folder.
+
+If you have any clarifications, do not hesitate to ask.
+<span class="kw">REMEMBER:</span> When you ask questions, ask <span class="str">one by one</span>.</pre>
+    </div>
+
+    <h3 style="margin-top:8px;">Expected Output</h3>
+    <div class="deliverables">
+      <div class="deliverable-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        docs\PRD.md
+      </div>
+    </div>
+    <p>The PRD will cover: scope, objectives, user personas, functional requirements, non-functional requirements, user flows, and open questions.</p>
+
+    <div class="tip-box gold">
+      <div class="tip-box-icon">⚠️</div>
+      <p><strong>Pro Tip:</strong> Let Claude ask all its clarification questions before you request the PRD file. Rushing to the document before clarifications are resolved leads to vague requirements that slow down every step downstream.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- STEP 2 — Solution Architect                                  -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="step2">
+  <div class="step-header bg-step2">
+    <div class="step-num-badge">2</div>
+    <div class="step-header-text">
+      <div class="step-label">Step Two</div>
+      <h2>Act as Solution Architect</h2>
+      <p>Define how we will build it — architecture, frontend design, design system</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Purpose</h3>
+    <p>With a solid PRD in place, Step 2 shifts to architecture. Claude Code acts as an experienced Solution Architect to produce the full technical blueprint. There are <strong>two project archetypes</strong> — choose the one that matches your project and follow only those prompts.</p>
+
+    <!-- Archetype Tabs -->
+    <div class="archetype-tabs">
+      <div class="arch-tab active" id="tab-a" onclick="switchTab('a')">
+        <div class="arch-tab-title">🏗️ Archetype A — Fullstack App</div>
+        <div class="arch-tab-desc">Single codebase e.g. ASP.NET Core MVC · 2 documents</div>
+      </div>
+      <div class="arch-tab" id="tab-b" onclick="switchTab('b')">
+        <div class="arch-tab-title">🔀 Archetype B — Backend + Frontend</div>
+        <div class="arch-tab-desc">Separate API + UI projects e.g. .NET API + React · 3 documents</div>
+      </div>
+    </div>
+
+    <!-- Archetype A Content -->
+    <div class="arch-content active" id="arch-a">
+      <p>Use this when you have one integrated project where the server renders the views (e.g. ASP.NET Core MVC).</p>
+      <h3>Prompt 1 — Architecture</h3>
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-dot" style="background:#FF5F57"></div>
+          <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+          <div class="prompt-box-dot" style="background:#28CA41"></div>
+          <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+        </div>
+        <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Solution Architect in Hotel Field</span>.
+
+I want to create the <span class="val">architecture.md</span> file inside the <span class="val">docs\</span> folder
+with all requirements.
+
+I plan to use <span class="str">ASP.NET Core MVC</span> with <span class="str">MSSQL</span> database
+and <span class="str">Entity Framework</span>.
+
+For diagrams, please use <span class="kw">Mermaid charts</span>.</pre>
+      </div>
+
+      <h3>Prompt 2 — Design System</h3>
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-dot" style="background:#FF5F57"></div>
+          <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+          <div class="prompt-box-dot" style="background:#28CA41"></div>
+          <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+        </div>
+        <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Solution Architect in Hotel Field</span>.
+
+I want to create the <span class="val">design-system.md</span> file inside the <span class="val">docs\</span> folder.</pre>
+      </div>
+
+      <div class="deliverables">
+        <div class="deliverable-chip">📄 docs\architecture.md</div>
+        <div class="deliverable-chip">🎨 docs\design-system.md</div>
+      </div>
+    </div>
+
+    <!-- Archetype B Content -->
+    <div class="arch-content" id="arch-b">
+      <p>Use this when the API and UI are separate projects. <strong>Run the prompts in order</strong> — each document builds on the previous one.</p>
+      <h3>Prompt 1 — Main Architecture</h3>
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-dot" style="background:#FF5F57"></div>
+          <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+          <div class="prompt-box-dot" style="background:#28CA41"></div>
+          <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+        </div>
+        <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Solution Architect in Hotel Field</span>.
+
+I want to create the <span class="val">architecture.md</span> file inside the <span class="val">docs\</span> folder
+with all requirements.
+
+I plan to use <span class="str">ASP.NET Core Web API</span> with <span class="str">MSSQL</span> database
+and <span class="str">Entity Framework</span>.
+
+For diagrams, please use <span class="kw">Mermaid charts</span>.</pre>
+      </div>
+
+      <h3>Prompt 2 — Frontend Architecture</h3>
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-dot" style="background:#FF5F57"></div>
+          <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+          <div class="prompt-box-dot" style="background:#28CA41"></div>
+          <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+        </div>
+        <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Solution Architect in Hotel Field</span>.
+
+I want to create the <span class="val">frontend-architecture.md</span> file inside the <span class="val">docs\</span> folder.</pre>
+      </div>
+
+      <h3>Prompt 3 — Design System</h3>
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-dot" style="background:#FF5F57"></div>
+          <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+          <div class="prompt-box-dot" style="background:#28CA41"></div>
+          <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+        </div>
+        <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Solution Architect in Hotel Field</span>.
+
+I want to create the <span class="val">design-system.md</span> file inside the <span class="val">docs\</span> folder.</pre>
+      </div>
+
+      <div class="deliverables">
+        <div class="deliverable-chip">📄 docs\architecture.md</div>
+        <div class="deliverable-chip">🖥️ docs\frontend-architecture.md</div>
+        <div class="deliverable-chip">🎨 docs\design-system.md</div>
+      </div>
+    </div>
+
+    <div class="tip-box blue" style="margin-top:24px;">
+      <div class="tip-box-icon">💡</div>
+      <p><strong>Tip:</strong> Review each architecture file before asking for the next one. It is much easier to steer the direction at this stage than after 50 user stories have been written against the wrong structure.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- STEP 3 — Product Owner                                       -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="step3">
+  <div class="step-header bg-step3">
+    <div class="step-num-badge">3</div>
+    <div class="step-header-text">
+      <div class="step-label">Step Three</div>
+      <h2>Act as Product Owner</h2>
+      <p>Break the product into epics — one file per epic</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Purpose</h3>
+    <p>The Product Owner phase converts the architecture into a backlog of epics. An epic is a large body of work that can be broken down into smaller user stories. Claude Code reads the <code>architecture.md</code> file and produces one epic file per feature area, saved inside <code>docs\epics\</code>. Files are created one at a time so you can review and adjust as you go.</p>
+
+    <h3 style="margin-top:24px;">What does an epic contain?</h3>
+    <div class="steps-list">
+      <div class="steps-list-item">
+        <div class="steps-list-num">📋</div>
+        <div class="steps-list-text"><strong>Scope description</strong><p>What this epic covers and what it explicitly excludes.</p></div>
+      </div>
+      <div class="steps-list-item">
+        <div class="steps-list-num">✅</div>
+        <div class="steps-list-text"><strong>Acceptance criteria</strong><p>The conditions that must be true for the epic to be considered complete.</p></div>
+      </div>
+      <div class="steps-list-item">
+        <div class="steps-list-num">🔗</div>
+        <div class="steps-list-text"><strong>Dependencies</strong><p>Other epics or external services this epic depends on.</p></div>
+      </div>
+    </div>
+
+    <h3>Sample Prompt</h3>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <div class="prompt-box-dot" style="background:#FF5F57"></div>
+        <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+        <div class="prompt-box-dot" style="background:#28CA41"></div>
+        <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+      </div>
+      <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Product Owner in Hotel Field</span>.
+
+I want to create <span class="str">epics</span> in the <span class="val">docs\epics\</span> folder <span class="kw">one by one</span>.</pre>
+    </div>
+
+    <h3>Typical Epics for a Hotel Booking System</h3>
+    <table class="output-table">
+      <tr><th>Epic File</th><th>Feature Area</th></tr>
+      <tr><td><code>epic-01.md</code></td><td>Search &amp; Room Availability</td></tr>
+      <tr><td><code>epic-02.md</code></td><td>Room Selection &amp; Cart</td></tr>
+      <tr><td><code>epic-03.md</code></td><td>Guest Details &amp; Checkout</td></tr>
+      <tr><td><code>epic-04.md</code></td><td>Payment Gateway Integration</td></tr>
+      <tr><td><code>epic-05.md</code></td><td>Booking Confirmation &amp; Email</td></tr>
+      <tr><td><code>epic-06.md</code></td><td>Admin / Back-office Panel</td></tr>
+    </table>
+
+    <div class="tip-box gold">
+      <div class="tip-box-icon">⚠️</div>
+      <p><strong>Pro Tip:</strong> Review each epic file before asking Claude to generate the next. It is far easier to course-correct at this level than after all the user stories have been written.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- STEP 4 — Scrum Master                                        -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="step4">
+  <div class="step-header bg-step4">
+    <div class="step-num-badge">4</div>
+    <div class="step-header-text">
+      <div class="step-label">Step Four</div>
+      <h2>Act as Scrum Master</h2>
+      <p>Decompose epics into prioritised, implementable user stories</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Purpose</h3>
+    <p>The Scrum Master phase takes each epic and decomposes it into granular, implementable user stories. Each story follows the standard format <em>"As a [persona], I want [capability] so that [benefit]"</em> and includes acceptance criteria. Stories are prioritised so the Developer in Step 5 knows exactly what to build first.</p>
+
+    <h3 style="margin-top:24px;">Sample Prompt</h3>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <div class="prompt-box-dot" style="background:#FF5F57"></div>
+        <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+        <div class="prompt-box-dot" style="background:#28CA41"></div>
+        <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+      </div>
+      <pre><span class="kw">Act as</span> <span class="val">20+ years experienced Scrum Master in Hotel Field</span>.
+
+I want to create <span class="str">user stories</span> in the <span class="val">docs\userstories\</span> folder
+<span class="kw">one by one</span>.</pre>
+    </div>
+
+    <h3 style="margin-top:8px;">User Story Format</h3>
+    <div class="tip-box blue">
+      <div class="tip-box-icon">📝</div>
+      <p><strong>Standard template:</strong> "As a <em>[guest / admin / payment processor]</em>, I want <em>[capability]</em> so that <em>[benefit]</em>." Each story also includes acceptance criteria that the QA Engineer in Step 6 will verify against the final implementation.</p>
+    </div>
+
+    <h3 style="margin-top:20px;">Expected Output</h3>
+    <p>A set of numbered story files inside <code>docs\userstories\</code>. These become the direct input to the Developer in Step 5, so clarity and completeness here directly affects the quality of the generated code.</p>
+
+    <div class="deliverables">
+      <div class="deliverable-chip">📄 docs\userstories\story-01.md</div>
+      <div class="deliverable-chip">📄 docs\userstories\story-02.md</div>
+      <div class="deliverable-chip">📄 docs\userstories\story-N.md</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- STEP 5 — Developer                                           -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="step5">
+  <div class="step-header bg-step5">
+    <div class="step-num-badge">5</div>
+    <div class="step-header-text">
+      <div class="step-label">Step Five</div>
+      <h2>Act as Developer</h2>
+      <p>Implement all user stories — build, auto-fix, repeat until clean</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Purpose</h3>
+    <p>This is the implementation phase. By the time you reach Step 5, all the thinking has been done. The requirements are documented, the architecture is defined, and the stories are prioritised. Your only job is to fire the prompt below and let Claude Code work through the stories sequentially.</p>
+
+    <h3 style="margin-top:24px;">Sample Prompt</h3>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <div class="prompt-box-dot" style="background:#FF5F57"></div>
+        <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+        <div class="prompt-box-dot" style="background:#28CA41"></div>
+        <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+      </div>
+      <pre><span class="kw">Act as</span> <span class="val">20+ years experienced .NET Developer in Hotel Field</span>.
+
+I want to <span class="str">implement all user stories one by one</span>.
+
+The project must be created in <span class="val">this directory</span>.
+
+After all stories are developed:
+  <span class="str">→</span> Please <span class="kw">run</span> and check for any build errors
+  <span class="str">→</span> If errors occur, <span class="kw">fix</span> them and re-run
+  <span class="str">→</span> Keep repeating until <span class="val">all errors are fixed</span></pre>
+    </div>
+
+    <h3 style="margin-top:8px;">How the auto-fix loop works</h3>
+
+    <!-- Auto-fix loop diagram -->
+    <div class="flow-diagram">
+      <svg class="flow-svg" viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif" font-size="12">
+        <!-- Implement -->
+        <rect x="20" y="90" width="120" height="50" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+        <text x="80" y="111" text-anchor="middle" fill="#78350F" font-weight="600">Implement</text>
+        <text x="80" y="128" text-anchor="middle" fill="#92400E">User Story</text>
+        <!-- Arrow -->
+        <line x1="140" y1="115" x2="174" y2="115" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+        <!-- Build -->
+        <rect x="175" y="90" width="120" height="50" rx="8" fill="#EFF6FF" stroke="#1A56DB" stroke-width="2"/>
+        <text x="235" y="111" text-anchor="middle" fill="#1E3A8A" font-weight="600">Run Build</text>
+        <text x="235" y="128" text-anchor="middle" fill="#1D4ED8">dotnet build</text>
+        <!-- Arrow success -->
+        <line x1="295" y1="115" x2="330" y2="115" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="312" y="108" text-anchor="middle" fill="#059669" font-size="10" font-weight="600">✓ Pass</text>
+        <!-- Success -->
+        <rect x="330" y="90" width="120" height="50" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="390" y="111" text-anchor="middle" fill="#064E3B" font-weight="600">✅ Success</text>
+        <text x="390" y="128" text-anchor="middle" fill="#047857">Next story →</text>
+        <!-- Arrow fail (down) -->
+        <line x1="235" y1="140" x2="235" y2="175" stroke="#DC2626" stroke-width="2" marker-end="url(#arr2)"/>
+        <text x="248" y="162" fill="#DC2626" font-size="10" font-weight="600">✗ Fail</text>
+        <!-- Fix errors -->
+        <rect x="175" y="175" width="120" height="50" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+        <text x="235" y="196" text-anchor="middle" fill="#7F1D1D" font-weight="600">Analyse &amp;</text>
+        <text x="235" y="213" text-anchor="middle" fill="#B91C1C">Fix Errors</text>
+        <!-- Loop arrow back -->
+        <path d="M175 200 Q80 200 80 170 Q80 145 140 115" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr2)"/>
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#94A3B8"/>
+          </marker>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#DC2626"/>
+          </marker>
+        </defs>
+        <!-- All done -->
+        <rect x="490" y="90" width="130" height="50" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+        <text x="555" y="111" text-anchor="middle" fill="#4C1D95" font-weight="600">All Stories</text>
+        <text x="555" y="128" text-anchor="middle" fill="#6D28D9">Done 🎉</text>
+        <line x1="450" y1="115" x2="488" y2="115" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="469" y="108" text-anchor="middle" fill="#7C3AED" font-size="10" font-weight="600">All pass</text>
+      </svg>
+    </div>
+
+    <div class="tip-box green">
+      <div class="tip-box-icon">✅</div>
+      <p><strong>Remember:</strong> You do not need to think about anything at this stage. Just give the prompt and monitor the output. If Claude loops on the same error more than three times, paste the error into a new message and ask it to explain before continuing.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- STEP 6 — QA Engineer                                         -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="step6">
+  <div class="step-header bg-step6">
+    <div class="step-num-badge">6</div>
+    <div class="step-header-text">
+      <div class="step-label">Step Six</div>
+      <h2>Act as QA Engineer</h2>
+      <p>Verify the implementation against every requirement</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Purpose</h3>
+    <p>The final phase is quality assurance. Claude Code adopts the QA Engineer role and systematically checks the implemented code against each user story, verifying that all acceptance criteria are met and identifying any defects, gaps, or deviations from the original requirements. The output is a structured test report saved as <code>docs\qa-test.md</code>.</p>
+
+    <h3 style="margin-top:24px;">Sample Prompt</h3>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <div class="prompt-box-dot" style="background:#FF5F57"></div>
+        <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+        <div class="prompt-box-dot" style="background:#28CA41"></div>
+        <span class="prompt-box-label">CLAUDE CODE PROMPT</span>
+      </div>
+      <pre><span class="kw">Act as</span> <span class="val">20+ years experienced QA Engineer in Hotel Field</span>.
+
+I want to check the <span class="str">full project</span> based on user stories
+and other test cases <span class="kw">one by one</span>.
+
+Provide me with a report as <span class="val">qa-test.md</span> inside the <span class="val">docs\</span> folder.</pre>
+    </div>
+
+    <h3 style="margin-top:8px;">What the report contains</h3>
+    <table class="output-table">
+      <tr><th>Section</th><th>Contents</th></tr>
+      <tr><td>Pass/Fail Summary</td><td>Result for each user story with acceptance criteria verdict</td></tr>
+      <tr><td>Bug List</td><td>Each defect with severity (Critical / Major / Minor) and steps to reproduce</td></tr>
+      <tr><td>Suggested Fixes</td><td>Recommended code changes for each defect</td></tr>
+      <tr><td>Readiness Verdict</td><td>Overall go/no-go recommendation for production</td></tr>
+    </table>
+
+    <h3 style="margin-top:20px;">Remediation loop</h3>
+    <p>If defects are found, pass the report back to Claude with a follow-up prompt to kick off a remediation cycle:</p>
+    <div class="prompt-box">
+      <div class="prompt-box-header">
+        <div class="prompt-box-dot" style="background:#FF5F57"></div>
+        <div class="prompt-box-dot" style="background:#FFBD2E"></div>
+        <div class="prompt-box-dot" style="background:#28CA41"></div>
+        <span class="prompt-box-label">FOLLOW-UP PROMPT</span>
+      </div>
+      <pre><span class="kw">Act as</span> <span class="val">.NET Developer</span>.
+Fix all issues listed in <span class="val">docs\qa-test.md</span> one by one.</pre>
+    </div>
+
+    <div class="tip-box gold">
+      <div class="tip-box-icon">⚠️</div>
+      <p><strong>Pro Tip:</strong> Run QA after every significant feature batch, not just at the end of the project. Early feedback loops keep defect counts low and save significant rework time overall.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- FOLDER REFERENCE                                             -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="page" id="folder">
+  <div class="section">
+    <h2>Folder Structure Reference</h2>
+    <p>All documentation produced by Claude Code lands inside a <code>docs\</code> folder at the project root. The tree below shows the full expected structure after all six steps are complete for a Backend + Frontend project.</p>
+
+    <div class="folder-tree">
+
+      <!-- Root -->
+      <div class="tree-row">
+        <span class="tree-name dir">your-project\</span>
+      </div>
+
+      <!-- docs\ -->
+      <div class="tree-row">
+        <span class="tree-branch">├──</span>
+        <span class="tree-name dir">docs\</span>
+      </div>
+
+      <!-- PRD.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">PRD.md</span>
+        <span class="step-tag tag1">Step 1</span>
+      </div>
+
+      <!-- architecture.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">architecture.md</span>
+        <span class="step-tag tag2">Step 2</span>
+      </div>
+
+      <!-- frontend-architecture.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">frontend-architecture.md</span>
+        <span class="step-tag tag2">Step 2 (B)</span>
+      </div>
+
+      <!-- design-system.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">design-system.md</span>
+        <span class="step-tag tag2">Step 2</span>
+      </div>
+
+      <!-- epics\ folder -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name dir">epics\</span>
+      </div>
+
+      <!-- epic-01.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">epic-01.md</span>
+        <span class="step-tag tag3">Step 3</span>
+      </div>
+
+      <!-- epic-02.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">epic-02.md</span>
+        <span class="step-tag tag3">Step 3</span>
+      </div>
+
+      <!-- epic-N.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">└──</span>
+        <span class="tree-name file">epic-N.md</span>
+        <span class="step-tag tag3">Step 3</span>
+      </div>
+
+      <!-- userstories\ folder -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name dir">userstories\</span>
+      </div>
+
+      <!-- story-01.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">story-01.md</span>
+        <span class="step-tag tag4">Step 4</span>
+      </div>
+
+      <!-- story-02.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name file">story-02.md</span>
+        <span class="step-tag tag4">Step 4</span>
+      </div>
+
+      <!-- story-N.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">└──</span>
+        <span class="tree-name file">story-N.md</span>
+        <span class="step-tag tag4">Step 4</span>
+      </div>
+
+      <!-- qa-test.md -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">└──</span>
+        <span class="tree-name file">qa-test.md</span>
+        <span class="step-tag tag6">Step 6</span>
+      </div>
+
+      <!-- src\ -->
+      <div class="tree-row">
+        <span class="tree-branch">├──</span>
+        <span class="tree-name dir">src\</span>
+        <span class="step-tag tag5">Step 5</span>
+      </div>
+
+      <!-- WebAPI\ -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">├──</span>
+        <span class="tree-name dir">WebAPI\</span>
+      </div>
+
+      <!-- WebUI\ -->
+      <div class="tree-row">
+        <span class="tree-indent">│</span>
+        <span class="tree-branch">└──</span>
+        <span class="tree-name dir">WebUI\</span>
+      </div>
+
+      <!-- README.md -->
+      <div class="tree-row">
+        <span class="tree-branch">└──</span>
+        <span class="tree-name file">README.md</span>
+      </div>
+
+    </div>
+
+    <div class="tip-box blue">
+      <div class="tip-box-icon">💡</div>
+      <p>The colour tags in the tree above match the step colours used throughout this guide. You can quickly tell which step created any file just by looking at its tag colour.</p>
+    </div>
+  </div>
+
+  <hr>
+  <div class="footer">
+    <strong>Claude Code Workflow Guide</strong> · Internal Documentation · All steps should be followed in order for best results.
+  </div>
+</div>
+
+<script>
+  function switchTab(type) {
+    document.getElementById('tab-a').classList.toggle('active', type === 'a');
+    document.getElementById('tab-b').classList.toggle('active', type === 'b');
+    document.getElementById('arch-a').classList.toggle('active', type === 'a');
+    document.getElementById('arch-b').classList.toggle('active', type === 'b');
+  }
+
+  // Highlight active nav dot on scroll
+  const sections = ['cover','overview','step1','step2','step3','step4','step5','step6','folder'];
+  const dots = document.querySelectorAll('.nav-dot');
+  window.addEventListener('scroll', () => {
+    let current = 0;
+    sections.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < window.innerHeight / 2) current = i;
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  });
+</script>
+</body>
+</html>

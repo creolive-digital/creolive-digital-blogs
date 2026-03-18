@@ -1,0 +1,41 @@
+@model AdminLoginViewModel
+@{
+    ViewData["Title"] = "Admin Login";
+}
+
+<section class="admin-shell narrow">
+    <div class="section-heading">
+        <span class="eyebrow">Admin Access</span>
+        <h1>Sign in to manage articles</h1>
+        <p>Route: <code>/cd-admin</code></p>
+    </div>
+
+    <form method="post" class="admin-form card-panel">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <label class="field">
+            <span>Username</span>
+            <input asp-for="Username" autocomplete="username" />
+            <span asp-validation-for="Username" class="field-error"></span>
+        </label>
+
+        <label class="field">
+            <span>Password</span>
+            <input asp-for="Password" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="field-error"></span>
+        </label>
+
+        <button type="submit" class="button button-primary full-width">Sign In</button>
+    </form>
+
+    <div class="status-banner">
+        <strong>Default login</strong>
+        <p>Username: <code>admin</code></p>
+        <p>Password: <code>ClaudeGuide@2026</code></p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "Id": "37182ce4-b17f-4fbb-8f66-ed62e3b9097a",
+    "Slug": "how-to-install-claude-code",
+    "Title": "How to Install Claude Code",
+    "Summary": "Install Claude Code, verify the CLI, and prepare your machine for daily work.",
+    "HtmlFileName": "37182ce4b17f4fbb8f66ed62e3b9097a.html",
+    "SortOrder": 1,
+    "IsPublished": true,
+    "UpdatedUtc": "2026-03-18T18:24:34.5117714Z"
+  },
+  {
+    "Id": "8f0209f7-e196-4bff-8f59-fcbb69f281e3",
+    "Slug": "how-to-start-with-claude-code-in-a-new-project",
+    "Title": "How to Start With Claude Code in a New Project",
+    "Summary": "A practical flow for creating a new project with Claude Code from an empty folder.",
+    "HtmlFileName": "8f0209f7e1964bff8f59fcbb69f281e3.html",
+    "SortOrder": 2,
+    "IsPublished": true,
+    "UpdatedUtc": "2026-03-18T18:31:28.1849829Z"
+  },
+  {
+    "Id": "46914f78-c3f7-4aae-9c2e-30186f338e58",
+    "Slug": "how-to-start-with-claude-code-in-an-existing-project",
+    "Title": "How to Start With Claude Code in an Existing Project",
+    "Summary": "Bring Claude Code into a live codebase without losing structure, conventions, or safety.",
+    "HtmlFileName": "46914f78c3f74aae9c2e30186f338e58.html",
+    "SortOrder": 3,
+    "IsPublished": true,
+    "UpdatedUtc": "2026-03-18T18:24:34.5118417Z"
+  },
+  {
+    "Id": "da1a96c9-b971-4c68-95dc-487de6f4dd09",
+    "Slug": "claude-code-best-practices",
+    "Title": "Claude Code Best Practices",
+    "Summary": "The habits that keep Claude Code fast, accurate, and predictable in real projects.",
+    "HtmlFileName": "da1a96c9b9714c6895dc487de6f4dd09.html",
+    "SortOrder": 4,
+    "IsPublished": true,
+    "UpdatedUtc": "2026-03-18T18:24:34.5118422Z"
+  }
+]
